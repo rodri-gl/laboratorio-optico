@@ -1,15 +1,3 @@
----
-title: Laboratorio optico
-emoji: 🔬
-colorFrom: green
-colorTo: blue
-sdk: docker
-app_port: 7860
-pinned: false
-license: mit
-short_description: Optical reconstruction of laminated glass
----
-
 # Optical Reconstruction of Transparent Multilayer Laminates
 
 Challenge project for **F2005B – Analysis of Optical Phenomena** (Tecnológico de Monterrey), with industry partner **Vitro**.
@@ -20,9 +8,9 @@ The software estimates the number of layers, refractive indices, axial thickness
 
 | | Link | What you can do |
 |---|---|---|
-| 🔬 **Live laboratory** | [https://rodri-gl-laboratorio-optico.hf.space](https://rodri-gl-laboratorio-optico.hf.space) | Full lab: build a laminate (STEP file or equations), simulate the measurement, reconstruct it. The first visit may take ~1 min to wake up. |
-| 📊 **Interactive result** | [https://rodri-gl.github.io/laboratorio-optico/demo.html](https://rodri-gl.github.io/laboratorio-optico/demo.html) | 3D viewer, quality map and glass data of the windshield reconstruction. Opens instantly, no server needed. |
-| 💻 **Codespaces** | Code → Codespaces → Create codespace | Runs the lab in your own cloud workspace (requires a GitHub account). |
+| 🔬 **Live laboratory** | [rodri-gl.github.io/laboratorio-optico/lab](https://rodri-gl.github.io/laboratorio-optico/lab/) | Full lab running **in your browser** (Python via Pyodide/WebAssembly): build a laminate from equations, simulate the measurement, reconstruct it, download the results. First load ≈ 1 min. STEP files need the desktop version. |
+| 📊 **Interactive result** | [https://rodri-gl.github.io/laboratorio-optico/demo.html](https://rodri-gl.github.io/laboratorio-optico/demo.html) | Example reconstruction of a curved three-layer laminate: 3D viewer, quality map and glass data. Opens instantly. |
+| 💻 **Codespaces** | Code → Codespaces → Create codespace | Full lab, including STEP import, in your own cloud workspace (requires a GitHub account). |
 
 The interface is in Spanish. Quick start: **Entrar al laboratorio → Reconstrucción → upload `ejemplo/pantalla.csv`** ([download](https://github.com/rodri-gl/laboratorio-optico/raw/main/ejemplo/pantalla.csv)).
 
@@ -71,11 +59,18 @@ python -m optica web                  # opens http://127.0.0.1:8765
 - **Reconstrucción** — upload a `pantalla.csv`; returns indices, thicknesses, 3D interfaces, quality map, fitted functions and an OBJ mesh. **Descargar HTML** exports a self-contained interactive result.
 - **Proceso completo** — construction followed by reconstruction. The inverse receives only the measurement.
 
-### Web laboratory (server)
+### Web laboratory in the browser (GitHub Pages)
+`docs/lab/` is generated from `optica/web_ui` and runs the same Python package inside the browser with [Pyodide](https://pyodide.org) 314 (Python 3.14, numpy, scipy, h5py, matplotlib). `optica/browser.py` routes the page's requests to the same handlers and programs used by the local server, without sockets or subprocesses. Rebuild it after changing the code or the interface:
+```bash
+python tools/build_browser_lab.py
+```
+Calculations run on the visitor's computer, one at a time, and are slower than native Python. STEP import is not available in the browser.
+
+### Web laboratory on a server (optional)
 ```bash
 python -m optica web --host 0.0.0.0 --port 7860 --public --no-browser
 ```
-`--public` accepts requests under any host name (needed behind Hugging Face or Codespaces), keeps the same-origin check on every calculation request, and deletes runs older than 6 h. One calculation runs at a time. The `Dockerfile` starts the lab this way.
+`--public` accepts requests under any host name (needed behind a proxy or Codespaces), keeps the same-origin check on every calculation request, and deletes runs older than 6 h. The `Dockerfile` starts the lab this way on any Docker host.
 
 ### Command line
 ```bash
@@ -122,8 +117,9 @@ optica/web_ui/       web laboratory front-end
 configs/             spectral band, priors and example laminate
 ejemplo/             example screen (CSV) and exported HTML result
 intercambio_demo/    CSV-exchange demonstration and its reconstruction
-docs/                GitHub Pages site (landing page and interactive demo)
-Dockerfile           online laboratory (Hugging Face Spaces)
+docs/                GitHub Pages site: landing page, interactive demo, lab/ (browser lab)
+tools/               build_browser_lab.py and the browser bridge (Pyodide)
+Dockerfile           server deployment (optional)
 .devcontainer/       GitHub Codespaces configuration
 README_es.md         detailed technical README (Spanish)
 RESULTADOS_AB.md     validation log;  PLAN.md;  PROYECTO_RECONSTRUCCION_OPTICA.md

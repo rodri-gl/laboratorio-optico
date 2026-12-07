@@ -11,17 +11,23 @@ from .data import load_json, save_json
 
 
 def performance(start):
-    import psutil
+    peak = None
+    try:
+        import psutil
 
-    info = psutil.Process().memory_info()
-    peak = getattr(info, "peak_wset", None)
+        peak = getattr(psutil.Process().memory_info(), "peak_wset", None)
+    except ImportError:  # p. ej. Python en el navegador (Pyodide)
+        pass
     if peak is None:
-        import resource
-        import sys
+        try:
+            import resource
+            import sys
 
-        peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-        if sys.platform != "darwin":
-            peak *= 1024
+            peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+            if sys.platform != "darwin":
+                peak *= 1024
+        except (ImportError, AttributeError, OSError):
+            peak = None
     return {"seconds": perf_counter()-start, "peak_process_rss_bytes": peak}
 
 
