@@ -1,0 +1,50 @@
+{
+  "indices_by_medium": [
+    1.0,
+    1.535996305927984,
+    1.5020326735874143,
+    1.5170124136306928,
+    1.0
+  ],
+  "index_std_by_material_group": [
+    1.9762514374736684e-05,
+    2.2628450428596864e-05,
+    2.0057449658324743e-05
+  ],
+  "material_status": "estimated_local",
+  "axial_thickness": [
+    {
+      "layer": 1,
+      "min_mm": 1.573339545841129,
+      "median_mm": 1.8033377162287696,
+      "max_mm": 1.9300067667315695,
+      "median_std_mm": 2.3413945822904237e-05
+    },
+    {
+      "layer": 2,
+      "min_mm": 0.7799846860278494,
+      "median_mm": 0.8799864421155501,
+      "max_mm": 0.9821983683515008,
+      "median_std_mm": 1.5459339123334285e-05
+    },
+    {
+      "layer": 3,
+      "min_mm": 1.8122061457885623,
+      "median_mm": 1.9855416371415195,
+      "max_mm": 2.1899854559504073,
+      "median_std_mm": 2.7212880861122012e-05
+    }
+  ],
+  "observed_pixels": 29,
+  "reconstructed_pixels": 29,
+  "spectral_checks_adjusted": 0,
+  "geometric_alert_pixels": 0,
+  "geometric_test_pixels": 21,
+  "max_local_deviation_mm": 0.25,
+  "states": {
+    "ok": 29,
+    "outside_mask": 20
+  },
+  "functions": "surface_functions.json",
+  "mesh": "surfaces.obj"
+}

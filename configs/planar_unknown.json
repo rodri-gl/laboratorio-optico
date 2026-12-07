@@ -1,0 +1,8 @@
+{
+  "layer_groups": ["glass", "interlayer", "glass"],
+  "index_bounds": {"glass": [1.35, 1.70], "interlayer": [1.35, 1.65]},
+  "front_path_mm": [-1, 1],
+  "gap_paths_mm": [[4, 7.5], [1, 3.5], [4, 7.5]],
+  "min_primary_field": 0.0015,
+  "max_relative_spectral_rmse": 0.005
+}

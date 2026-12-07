@@ -1,0 +1,8 @@
+{
+  "name": "Laboratorio optico",
+  "image": "mcr.microsoft.com/devcontainers/python:3.13",
+  "postCreateCommand": "sudo apt-get update && sudo apt-get install -y libgl1 && pip install -r requirements.txt -r requirements-cad.txt",
+  "postAttachCommand": "python -m optica web --host 0.0.0.0 --port 8765 --public --no-browser",
+  "forwardPorts": [8765],
+  "portsAttributes": {"8765": {"label": "Laboratorio optico", "onAutoForward": "openBrowser"}}
+}

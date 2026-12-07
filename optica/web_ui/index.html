@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1725">
+  <title>Laboratorio óptico</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap topbar"><a class="brand" href="#/inicio"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span> Laboratorio óptico</a><a class="top-link" href="#/opciones">Menú principal</a></div>
+  </header>
+  <main class="wrap">
+    <section id="home" class="screen hero">
+      <div class="hero-copy"><p class="kicker">Interferometría espectral</p><h1>Reconstrucción óptica de laminados</h1><p>Construye un vidrio laminado, simula su medición y reconstruye sus superficies en 3D.</p><a class="primary action" href="#/opciones">Entrar al laboratorio</a></div>
+      <figure class="hero-model"><canvas id="home-mesh" aria-label="Ejemplo del modelo tridimensional de un laminado"></canvas><figcaption><span class="legend-dot"></span> Ejemplo de cuatro interfaces</figcaption></figure>
+    </section>
+
+    <section id="options" class="screen" hidden>
+      <div class="page-title"><h1>Elige un proceso</h1><p>Empieza con la geometría del vidrio, con datos medidos o con el flujo completo.</p></div>
+      <div class="workflow-grid">
+        <a class="card workflow" href="#/construccion"><span class="workflow-icon" aria-hidden="true">▱</span><h2>Construcción</h2><p>Sube un STEP o define las superficies y capas a mano para generar el CSV.</p><span class="workflow-action">Abrir construcción</span></a>
+        <a class="card workflow" href="#/reconstruccion"><span class="workflow-icon" aria-hidden="true">⌗</span><h2>Reconstrucción</h2><p>Carga las mediciones y obtén el modelo 3D y los parámetros del vidrio.</p><span class="workflow-action">Abrir reconstrucción</span></a>
+        <a class="card workflow featured" href="#/completo/construccion"><span class="workflow-icon" aria-hidden="true">◎</span><h2>Proceso completo</h2><p>Construye el laminado y usa la medición generada para reconstruirlo.</p><span class="workflow-action">Iniciar proceso completo</span></a>
+      </div>
+    </section>
+
+    <section id="construction" class="screen" hidden>
+      <div class="page-title"><a class="back" href="#/opciones">Volver al inicio</a><p class="flow-badge" data-workflow></p><h1>Construcción</h1><p>Importa el laminado desde un STEP o introduce su geometría manualmente.</p></div>
+      <div class="card work-card">
+        <div class="method-switch" aria-label="Entrada del laminado"><button type="button" data-method="cad" class="active" aria-pressed="true">Subir archivo CAD</button><button type="button" data-method="manual" aria-pressed="false">Ingreso manual</button></div>
+        <form id="cad-input">
+          <label class="cad-upload">
+            <span class="workflow-icon" aria-hidden="true">▱</span>
+            <span><strong>Subir archivo CAD</strong><span class="upload-hint">Archivos .stp o .step</span></span>
+            <input id="cad-file" type="file" accept=".stp,.step" required aria-label="Subir archivo CAD STEP">
+          </label>
+          <div class="section-head divider"><h2>Ruido de medición</h2></div>
+          <div class="settings short">
+            <label>Desviación estándar σ<input id="cad-noise" type="number" min="0" step="any" value="0" required aria-describedby="cad-noise-hint"></label>
+            <label>Semilla<input id="cad-seed" type="number" min="0" max="4294967295" step="1" value="0" required aria-describedby="cad-noise-hint"></label>
+          </div>
+          <p class="hint" id="cad-noise-hint">Ruido gaussiano en la intensidad normalizada. Pon 0 para omitirlo. Usa la misma semilla para repetir la prueba.</p>
+          <button type="submit" id="generate-cad" class="primary action">Generar pantalla de datos</button>
+        </form>
+        <form id="manual-input" hidden>
+          <div class="section-head"><div><h2>Superficies del laminado</h2><p>Introduce las alturas en mm en el orden en que la luz atraviesa el vidrio.</p></div><button id="manual-example" class="text-button" type="button">Restaurar ejemplo</button></div>
+          <label class="field count-field">Número de superficies<input id="surface-count" type="number" min="2" max="12" step="1" required></label>
+          <div id="manual-surfaces" class="surface-grid"></div>
+          <p class="hint">Usa <code>x,y</code> en mm o <code>u,v</code> normalizados al dominio.</p>
+          <div class="section-head divider"><div><h2>Capas</h2><p>Si indicas un espesor, se comprueba contra la diferencia de alturas de las dos caras.</p></div></div>
+          <div id="manual-layers"></div>
+          <div class="section-head divider"><h2>Dominio de medición</h2></div>
+          <div class="settings domain-settings">
+            <label>x mínimo (mm)<input id="xmin" type="number" step="any" required></label><label>x máximo (mm)<input id="xmax" type="number" step="any" required></label><label>Puntos en x<input id="nx" type="number" min="2" step="1" required></label>
+            <label>y mínimo (mm)<input id="ymin" type="number" step="any" required></label><label>y máximo (mm)<input id="ymax" type="number" step="any" required></label><label>Puntos en y<input id="ny" type="number" min="2" step="1" required></label>
+            <label>Forma del dominio<select id="manual-shape"><option value="ellipse">Elipse</option><option value="rectangle">Rectángulo</option></select></label>
+          </div>
+          <p class="hint">El rectángulo usa toda la cuadrícula. La elipse recorta los puntos de las esquinas.</p>
+          <div class="section-head divider"><h2>Ruido de medición</h2></div>
+          <div class="settings short">
+            <label>Desviación estándar σ<input id="manual-noise" type="number" min="0" step="any" required aria-describedby="noise-hint"></label>
+            <label>Semilla<input id="manual-seed" type="number" min="0" max="4294967295" step="1" value="0" required aria-describedby="noise-hint"></label>
+          </div>
+          <p class="hint" id="noise-hint">Ruido gaussiano en la intensidad normalizada. Pon 0 para omitir este ruido. La misma semilla repite el ruido con los mismos parámetros.</p>
+          <button type="submit" id="generate-manual" class="primary action">Generar pantalla de datos</button>
+        </form>
+        <div id="simulate-status" class="status-line" role="status" hidden></div>
+      </div>
+    </section>
+
+    <section id="measurement" class="screen" hidden>
+      <div class="page-title"><a class="back" href="#/opciones">Volver al inicio</a><p class="flow-badge" data-workflow></p><h1>Pantalla de datos</h1><p>Guarda el CSV de intensidades con la calibración incorporada.</p></div>
+      <div class="card measure-card"><span class="workflow-icon" aria-hidden="true">≡</span><div><h2>pantalla.csv</h2><p>Incluye los ejes, la máscara y la medición espectral que usa el inverso.</p></div><a id="csv-download" class="primary action" download="pantalla.csv">Descargar CSV</a></div>
+      <section id="cad-report" class="card work-card" hidden>
+        <div class="section-head"><div><h2>Laminado detectado</h2><p id="cad-region"></p></div><a id="cad-report-download" class="secondary action" download="deteccion_cad.json">Descargar detección</a></div>
+        <p class="hint">Los espesores se miden en el CAD. Los índices indicados son valores nominales usados para simular la señal.</p>
+        <div class="table-wrap"><table><thead><tr><th>Sólido</th><th>Material identificado</th><th>Espesor axial mediano (mm)</th><th>Índice nominal</th></tr></thead><tbody id="cad-report-layers"></tbody></table></div>
+      </section>
+      <div class="next-actions"><a href="#/opciones" class="secondary action">Volver al inicio</a><a id="continue-full" href="#/completo/reconstruccion" class="primary action" hidden>Continuar a reconstrucción</a></div>
+    </section>
+
+    <section id="inversion" class="screen" hidden>
+      <div class="page-title"><a class="back" href="#/opciones">Volver al inicio</a><p class="flow-badge" data-workflow></p><h1>Reconstrucción</h1><p>Calcula las superficies y las propiedades del vidrio a partir de la medición espectral.</p></div>
+      <div class="card work-card">
+        <div id="generated-source" class="source-info" hidden><strong>Medición de Construcción</strong><span>La reconstrucción se inicia con el CSV del paso anterior.</span></div>
+        <label id="upload-fields" class="cad-upload"><span class="workflow-icon" aria-hidden="true">≡</span><span><strong>Subir CSV de Construcción</strong><span class="upload-hint">Archivo de mediciones con calibración incorporada</span></span><input id="measurement-file" aria-label="Subir CSV de Construcción" type="file" accept=".csv"></label>
+        <div id="invert-status" class="status-line" role="status" hidden></div>
+      </div>
+    </section>
+
+    <!-- result:start -->
+    <section id="result" class="screen" hidden>
+      <div class="page-title"><!-- online:start --><a class="back" href="#/opciones">Volver al inicio</a><p class="flow-badge" data-workflow></p><!-- online:end --><h1>Vidrio reconstruido</h1><p id="result-status" role="status"></p></div>
+      <section class="preview card" aria-labelledby="preview-title">
+        <div class="card-head"><div><h2 id="preview-title">Superficies del laminado</h2><p id="dataset">Reconstrucción de la medición seleccionada</p></div></div>
+        <div class="view-tabs" aria-label="Vista del resultado"><button data-view="mesh" class="active" aria-pressed="true">Superficies 3D</button><button data-view="quality" aria-pressed="false">Calidad</button><button data-view="spectrum" aria-pressed="false">Espectro</button></div>
+        <div id="mesh-controls" class="mesh-controls" hidden>
+          <label>Interfaz<select id="view-interface"></select></label>
+          <label class="separate"><input type="checkbox" id="auto-height" checked> Altura automática</label>
+          <label class="separate"><input type="checkbox" id="separate-interfaces"> Separar capas en la vista</label>
+          <span id="view-scale" aria-live="polite"></span>
+        </div>
+        <div class="viewport" id="viewport">
+          <canvas id="mesh" tabindex="0" aria-label="Superficies 3D. Usa las flechas para girar y las teclas más y menos para acercar o alejar."></canvas><img id="plot" alt="" hidden>
+          <div id="empty-view" class="empty-view" hidden>La medición no produjo una malla de superficies.</div>
+          <button id="reset-view" class="reset" type="button" aria-label="Restablecer vista 3D" title="Restablecer vista 3D">↺</button><span id="view-hint" class="view-hint">Arrastra para girar · rueda para acercar</span>
+        </div><div id="legend" class="legend" aria-label="Interfaces"></div>
+        <section id="quality-panel" class="quality-panel" aria-label="Calidad de la reconstrucción" hidden>
+          <div class="quality-header"><div><h3>Calidad por punto de medición</h3><p id="quality-summary"></p></div><div class="quality-controls"><label>Mostrar<select id="quality-metric"><option value="status">Estado de reconstrucción</option><option value="residual">Residuo espectral (%)</option><option value="uncertainty">Incertidumbre axial (mm)</option></select></label><label id="quality-interface-label" hidden>Interfaz<select id="quality-interface"></select></label></div></div>
+          <div class="quality-content"><div><div class="quality-axis-y">y (mm)</div><div class="quality-map" id="quality-map" role="group" aria-label="Mapa de puntos. Usa las flechas para recorrerlo."></div><div class="quality-axis-x"><span id="quality-x-min"></span><span>x (mm)</span><span id="quality-x-max"></span></div><div class="quality-legend" id="quality-legend"></div></div><aside class="quality-detail" aria-label="Detalle del punto seleccionado"><h4>Punto seleccionado</h4><p id="quality-coordinate"></p><dl id="quality-point"></dl></aside></div>
+          <p id="quality-note" class="hint"></p><a id="quality-csv" class="text-button" download="mapa_calidad.csv">Descargar calidad CSV</a>
+        </section>
+      </section>
+      <section id="glass-data" class="card work-card table-card"><div class="section-head"><div><h2>Datos del vidrio</h2><p id="observed-domain"></p></div><div class="result-actions"><!-- online:start --><a id="portable-download" class="secondary action" download="resultado.html" hidden>Descargar HTML</a><!-- online:end --><a id="glass-download" class="primary action" download="datos_vidrio.json">Descargar datos del vidrio</a></div></div>
+        <div class="table-wrap"><table><caption>Espesores axiales e índices de refracción</caption><thead><tr><th>Capa</th><th>Espesor medio (mm)</th><th>Intervalo de espesor (mm)</th><th>Índice de refracción</th></tr></thead><tbody id="layer-results"></tbody></table></div>
+        <details class="options"><summary>Funciones y alturas de las superficies</summary><p id="function-coordinates" class="hint"></p><div class="table-wrap"><table><thead><tr><th>Superficie</th><th>Función reconstruida</th><th>Altura media (mm)</th><th>Intervalo de altura (mm)</th></tr></thead><tbody id="surface-results"></tbody></table></div></details>
+        <details class="options"><summary>Archivos técnicos</summary><div id="result-downloads" class="download-links"></div></details>
+      </section>
+      <!-- online:start --><div class="next-actions"><a href="#/opciones" class="secondary action">Volver al inicio</a></div><!-- online:end -->
+    </section>
+    <!-- result:end -->
+    <footer>Interferometría espectral de reflexión <span>·</span> Modelo axial</footer>
+  </main>
+</body>
+</html>

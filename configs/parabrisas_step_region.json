@@ -1,0 +1,9 @@
+{
+  "axis": "+Z",
+  "auto_domain": false,
+  "x": {"min_mm": 520, "max_mm": 530, "points": 5},
+  "y": {"min_mm": -12, "max_mm": 12, "points": 5},
+  "contact_tolerance_mm": 0.005,
+  "layers": [{"solid": 6, "index": 1.517}, {"solid": 5, "index": 1.502}, {"solid": 4, "index": 1.536}],
+  "calibration": {"reference_mm": 55, "reference_amplitude": 0.88, "noise_std": 0.003, "reference_std_mm": 0.01}
+}

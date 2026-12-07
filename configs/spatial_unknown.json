@@ -1,0 +1,8 @@
+{
+  "layer_groups": ["outer", "interlayer", "inner"],
+  "index_bounds": {"outer": [1.35, 1.70], "interlayer": [1.35, 1.65], "inner": [1.35, 1.70]},
+  "front_path_mm": [-2, 12],
+  "gap_paths_mm": [[3, 8], [1, 4], [3, 8]],
+  "min_primary_field": 0.0015,
+  "max_relative_spectral_rmse": 0.005
+}

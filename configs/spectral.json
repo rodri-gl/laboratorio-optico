@@ -1,0 +1,5 @@
+{
+  "lambda_min_nm": 800,
+  "lambda_max_nm": 900,
+  "samples": 20001
+}
